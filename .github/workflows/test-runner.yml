@@ -1,0 +1,12 @@
+name: Test Runner Availability
+
+on: [workflow_dispatch]   # запуск вручную
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Hello from ubuntu-latest!"
+      - run: uname -a
+      - run: date
+      - run: git --version
