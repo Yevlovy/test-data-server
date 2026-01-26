@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - 'ccpa-deletion-*'
-
+  workflow_dispatch:         
 permissions:
   contents: write
   pull-requests: write
@@ -18,6 +18,29 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Debug - Show branch and commit status
+        run: |
+          echo "Current branch: $(git rev-parse --abbrev-ref HEAD)"
+          echo "HEAD commit: $(git rev-parse HEAD)"
+          echo "Main commit: $(git rev-parse origin/main 2>/dev/null || echo 'origin/main not found')"
+          echo ""
+          echo "Commits ahead of main:"
+          git log --oneline --graph --decorate origin/main..HEAD || echo "No commits ahead of main"
+          echo ""
+          git rev-list --count origin/main..HEAD || echo "No ahead commits"
+
+      - name: Debug - Full diff from main
+        run: |
+          git fetch origin main 2>/dev/null || echo "Failed to fetch main"
+          echo "=== Files changed compared to main ==="
+          git diff --name-status origin/main HEAD || echo "No diff (or error)"
+          echo ""
+          echo "=== Detailed stat ==="
+          git diff --stat origin/main HEAD || echo "No stat"
+          echo ""
+          echo "=== Untracked / ignored files ==="
+          git status --short --ignored
+
       - name: Create or Update Pull Request
         uses: peter-evans/create-pull-request@v8
         with:
@@ -26,13 +49,13 @@ jobs:
           title: "CCPA Deletion Migration"
           body: |
             Auto-generated monthly CCPA deletion migration scripts.
-            
+           
             Branch: `${{ github.ref_name }}`
             Triggered by push to this branch.
-            
+           
             **Files changed:**
             <!-- --- -->
-            
+           
             Please review and merge after verification in test env.
           base: main
           branch: ${{ github.ref_name }}
