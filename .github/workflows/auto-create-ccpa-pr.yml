@@ -41,7 +41,7 @@ jobs:
               --head "$BRANCH" \
               --title "$TITLE" \
               --body "$BODY" \
-              --label ccpa,auto-generated,migration \
+              --label ccpa \
               --assignee Yevlovy \
               || echo "PR creation skipped or failed (non-fatal)"
           fi
