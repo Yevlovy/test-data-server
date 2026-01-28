@@ -43,6 +43,6 @@ jobs:
               --title "$TITLE" \
               --body "$BODY" \
               --label "ccpa" \
-              --assignee "Yevlovy" \
+              --reviewer "Yevlovy" \
               || echo "PR creation failed (non-fatal)"
           fi
