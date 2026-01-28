@@ -1,4 +1,4 @@
-name: Auto-create CCPA Deletion PR (gh CLI)
+name: Auto-create CCPA Deletion PR
 
 on:
   push:
@@ -18,30 +18,31 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install GitHub CLI
-        run: sudo apt update && sudo apt install gh -y
-
-      - name: Authenticate gh CLI
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | gh auth login --with-token
-
       - name: Create Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           BRANCH="${{ github.ref_name }}"
           TITLE="CCPA Deletion Migration - $(date +%Y-%m-%d)"
-          BODY="Auto-generated monthly CCPA deletion migration scripts.\n\nBranch: $BRANCH\nTriggered by push.\n\nPlease review after test env."
+          BODY="Auto-generated monthly CCPA deletion migration scripts.
 
-          # Проверяем, есть ли уже PR
-          EXISTING=$(gh pr list --head "$BRANCH" --base main --json url --jq '.[0].url // ""')
+          Branch: $BRANCH
+          Triggered by push to $BRANCH.
 
-          if [ -n "$EXISTING" ]; then
-            echo "PR already exists: $EXISTING"
+          Please review"
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --base main --json url --jq '.[0].url // empty')
+
+          if [ -n "$EXISTING_PR" ]; then
+            echo "PR already exists → $EXISTING_PR"
           else
+            echo "Creating PR..."
             gh pr create \
               --base main \
               --head "$BRANCH" \
               --title "$TITLE" \
               --body "$BODY" \
-              --label ccpa \
-              --assignee Yevlovy \
-              || echo "PR creation skipped or failed (non-fatal)"
+              --label "ccpa" \
+              --assignee "Yevlovy" \
+              || echo "PR creation failed (non-fatal)"
           fi
